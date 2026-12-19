@@ -48,6 +48,7 @@ app.use(
         error: "Internal Server Error",
         message: err.message,
       };
+      logger.error(JSON.stringify(response));
       return res.status(500).json(response);
     }
 
@@ -57,6 +58,7 @@ app.use(
       error: "Internal Server Error",
       message: "Server error occurred",
     };
+    logger.error(JSON.stringify(response));
     return res.status(500).json(response);
   },
 );
