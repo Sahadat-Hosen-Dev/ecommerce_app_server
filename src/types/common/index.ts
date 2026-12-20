@@ -43,6 +43,7 @@ export interface ErrorResponse {
   error: string;
   message?: string;
   data?: FieldError[];
+  correlationId?: string;
 }
 
 export type IConfig = {
