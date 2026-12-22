@@ -1,3 +1,4 @@
+import { deleteCache } from "@src/infra/redis";
 import categoryService from "@src/lib/category";
 import {
   ICategory,
@@ -9,10 +10,12 @@ import { Request, Response, NextFunction } from "express";
 const updateItem = async (
   req: Request<CategoryParams, {}, UpdateCategoryBody>,
   res: Response<GetResponse>,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const { id } = req.params;
   const { name } = req.body;
+
+  const key = `categories:${id}`;
   try {
     const category: ICategory = await categoryService.updateItem({ id, name });
 
@@ -26,6 +29,11 @@ const updateItem = async (
     };
 
     res.status(200).json(response);
+
+    deleteCache({
+      keys: [key],
+      pattern: "categories:_page=*",
+    });
   } catch (e: unknown) {
     next(e);
   }

@@ -1,3 +1,4 @@
+import { deleteCache } from "@src/infra/redis";
 import categoryService from "@src/lib/category";
 import { CategoryInput, ICategory } from "@src/types/category";
 import { MutateResponse } from "@src/types/common";
@@ -6,7 +7,7 @@ import { Request, Response, NextFunction } from "express";
 const create = async (
   req: Request<{}, {}, CategoryInput>,
   res: Response<MutateResponse<ICategory>>,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const { name } = req.body;
 
@@ -23,6 +24,10 @@ const create = async (
     };
 
     res.status(201).json(response);
+
+    deleteCache({
+      pattern: "categories:_page=*",
+    });
   } catch (e: unknown) {
     console.log(e);
     next(e);

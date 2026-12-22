@@ -11,7 +11,7 @@ interface LinkConfig {
 }
 
 type GetTransformedItems = {
-  items: object[];
+  items?: object[];
   selection: string[];
   path?: string;
   links?: LinkConfig[];

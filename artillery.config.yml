@@ -1,0 +1,12 @@
+config:
+  target: "http://localhost:4000"
+  phases:
+    - name: "warmup"
+      duration: 60
+      arrivalRate: 10
+
+scenarios:
+  - name: "Get products"
+    flow:
+      - get:
+          url: "/api/v1/categories?page=1&limit=10&sort_type=desc&sort_by=updatedAt"

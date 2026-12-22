@@ -4,11 +4,12 @@ import { GetResponse } from "@src/types/common";
 import defaults from "../../../../config/defaults";
 import categoryService from "@src/lib/category";
 import query from "@src/utils/query";
+import { getOrSetCache } from "@src/infra/redis";
 
 const findAllItems = async (
   req: Request<{}, {}, {}, CategoryQuery>,
   res: Response<GetResponse>,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const page = req.query.page ?? defaults.page;
   const limit = req.query.limit ?? defaults.limit;
@@ -16,17 +17,23 @@ const findAllItems = async (
   const sort_by = req.query.sort_by ?? defaults.sort_by;
   const search = req.query.search ?? defaults.search;
 
+  const key = `categories:_page=${page}&_limit=${limit}&_sort_type=${sort_type}&_sort_by=${sort_by}&_search=${search}`;
+
   try {
-    const categories = await categoryService.findAllItems({
-      page,
-      limit,
-      sort_type,
-      sort_by,
-      search,
-    });
+    const categories = await getOrSetCache(async () => {
+      const categories = await categoryService.findAllItems({
+        page,
+        limit,
+        sort_type,
+        sort_by,
+        search,
+      });
+
+      return categories;
+    }, key);
 
     const data = query.getTransformedItems({
-      items: categories,
+      items: categories as object[],
       selection: ["_id", "name", "createdAt", "updatedAt"],
       links: [
         {
