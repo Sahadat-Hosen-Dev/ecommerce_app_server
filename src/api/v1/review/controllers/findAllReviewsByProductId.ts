@@ -4,7 +4,6 @@ import { GetResponse, IPath } from "@src/types/common";
 import { IReviewQuery } from "@src/types/review";
 import reviewServices from "@src/lib/review";
 import query from "@src/utils/query";
-import productServices from "@src/lib/product";
 import { calculateAverageRating, calculateRatingBreakdown } from "../utils";
 
 const findAllReviewsByProductId = async (

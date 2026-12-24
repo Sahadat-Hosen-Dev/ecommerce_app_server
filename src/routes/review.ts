@@ -2,8 +2,9 @@ import reviewControllers from "@src/api/v1/review";
 import authenticate from "@src/middleware/authenticate";
 import authorize from "@src/middleware/authorize";
 import validate from "@src/middleware/validate";
+import reviewValidations from "@src/validations/review";
 import sharedValiations from "@src/validations/shared";
-import { Router } from "express";
+import { RequestHandler, Router } from "express";
 
 const router = Router();
 
@@ -38,6 +39,30 @@ router.delete(
   authorize(["admin", "user"]),
   validate(sharedValiations.pathSchema, "params"),
   reviewControllers.removeItem
+);
+
+router.post(
+  "/products/:id/reviews",
+  authenticate,
+  authorize(["user"]),
+  validate(sharedValiations.pathSchema, "params"),
+  validate(reviewValidations.reviewSchema),
+  reviewControllers.createReviewByProductId as RequestHandler
+);
+
+router.get(
+  "/products/:id/reviews",
+  validate(sharedValiations.pathSchema, "params"),
+  validate(
+    sharedValiations.querySchema.pick({
+      page: true,
+      limit: true,
+      sort_by: true,
+      sort_type: true,
+    }),
+    "query"
+  ),
+  reviewControllers.findAllReviewsByProductId as unknown as RequestHandler
 );
 
 export default router;
