@@ -13,13 +13,13 @@ router.post(
   authenticate,
   authorize(["admin"]),
   validate(productVariantValidations.productVariantSchema),
-  productVariantControllers.create
+  productVariantControllers.create,
 );
 
 router.get(
   "/product_variants",
   authenticate,
-  authorize(["user"]),
+  authorize(["user", "admin"]),
   validate(
     sharedValiations.querySchema
       .pick({
@@ -33,9 +33,9 @@ router.get(
       })
       .partial(),
 
-    "query"
+    "query",
   ),
-  productVariantControllers.findAllItems as unknown as any
+  productVariantControllers.findAllItems as unknown as any,
 );
 
 router.patch(
@@ -43,7 +43,7 @@ router.patch(
   authenticate,
   authorize(["admin"]),
   validate(productVariantValidations.productVariantSchema),
-  productVariantControllers.updateItem
+  productVariantControllers.updateItem,
 );
 
 router.delete(
@@ -51,16 +51,16 @@ router.delete(
   authenticate,
   authorize(["admin"]),
   validate(sharedValiations.pathSchema, "params"),
-  productVariantControllers.removeItem
+  productVariantControllers.removeItem,
 );
 
 router.get(
   "/product_variants/colors",
-  productVariantControllers.findAllProductVariantColors
+  productVariantControllers.findAllProductVariantColors,
 );
 router.get(
   "/product_variants/sizes",
-  productVariantControllers.findAllProductVariantSizes
+  productVariantControllers.findAllProductVariantSizes,
 );
 
 export default router;

@@ -6,10 +6,10 @@ import { Request, Response, NextFunction } from "express";
 const updateItem = async (
   req: Request<IPath, {}, ProductVariantInput>,
   res: Response<MutateResponse>,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const { id } = req.params;
-  const { color, images, product, size } = req.body;
+  const { color, images, product, size, status } = req.body;
 
   try {
     const productVariant = await productVariantServices.updateItem({
@@ -18,6 +18,7 @@ const updateItem = async (
       images,
       product,
       size,
+      status,
     });
 
     const response = {

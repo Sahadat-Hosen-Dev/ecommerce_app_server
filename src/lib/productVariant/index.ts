@@ -20,7 +20,7 @@ const create = async ({
     existingProductVariant.some(
       (variant) =>
         variant.color === color.toUpperCase() &&
-        variant.size === size.toUpperCase()
+        variant.size === size.toUpperCase(),
     )
   ) {
     throw error(400, "Bad Request", "Color and size already used");
@@ -91,6 +91,7 @@ const updateItem = async ({
   product,
   size,
   id,
+  status,
 }: ProductVariantInput & IPath) => {
   const productVariant = await ProductVariant.findById({ _id: id });
 
@@ -101,6 +102,7 @@ const updateItem = async ({
   const productId = product ?? productVariant._id;
   const newColor = (color ?? productVariant.color).toUpperCase();
   const newSize = (size ?? productVariant.size).toUpperCase();
+  const newStatus = (size ?? productVariant.status).toUpperCase();
 
   const existingProductVariant = await ProductVariant.find({
     product: productId,
@@ -110,7 +112,7 @@ const updateItem = async ({
     existingProductVariant.some(
       (variant) =>
         variant.color === newColor.toUpperCase() &&
-        variant.size === newSize.toUpperCase()
+        variant.size === newSize.toUpperCase(),
     )
   ) {
     throw error(400, "Bad Request", "Color and size already used");
@@ -121,6 +123,7 @@ const updateItem = async ({
     images,
     product,
     size: size.toUpperCase(),
+    status,
   };
 
   Object.assign(productVariant, payload);

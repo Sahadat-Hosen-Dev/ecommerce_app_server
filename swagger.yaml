@@ -31,7 +31,7 @@ tags:
     description: Cart Endpoints (public + private)
   - name: Shipping_Address
     description: Shipping_Address Endpoints (public + private)
-  - name: User
+  - name: Users
     description: User Endpoints (private)
 paths:
   "/auth/register":
@@ -1071,206 +1071,6 @@ paths:
                                   format: uri
                                   example: "/products/64fa38cce9a2d7f123456789/reviews"
                         - $ref: "#/components/schemas/Timestamp"
-
-        "400":
-          $ref: "#/components/responses/400"
-        "404":
-          $ref: "#/components/responses/404"
-        "500":
-          "$ref": "#/components/responses/500"
-  "/products/{id}/reviews":
-    post:
-      operationId: create product reviews
-      security:
-        - bearerAuth: []
-      tags: [Product]
-      description: Create a new product
-      parameters:
-        - $ref: "#/components/parameters/idPathParam"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                title:
-                  type: string
-                  example: "Great T-Shirt!"
-                ratting:
-                  type: integer
-                  minimum: 1
-                  maximum: 5
-                  example: 5
-                review:
-                  type: string
-                  example: "Really comfortable and fits perfectly."
-              required:
-                - title
-                - ratting
-                - review
-
-      responses:
-        201:
-          description: Review created successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  code:
-                    type: integer
-                    example: 201
-                  message:
-                    type: string
-                    example: "Review created successfully"
-                  data:
-                    allOf:
-                      - type: object
-                        properties:
-                          id:
-                            type: string
-                            example: "64fa38cce9a2d7f123456789"
-                          product_id:
-                            type: string
-                            example: "650f1b2a1c23d7f001234567"
-                          user_id:
-                            type: string
-                            example: "64fa38cce9a2d7f001111111"
-                          title:
-                            type: string
-                            example: "Great T-Shirt!"
-                          rating:
-                            type: integer
-                            example: 5
-                          review:
-                            type: string
-                            example: "Really comfortable and fits perfectly."
-                      - $ref: "#/components/schemas/Timestamp"
-                  links:
-                    type: object
-                    properties:
-                      self:
-                        type: string
-                        format: uri
-                        example: "/reviews/64fa38cce9a2d7f123456789"
-                      product:
-                        type: string
-                        format: uri
-                        example: "/products/650f1b2a1c23d7f001234567"
-        "400":
-          $ref: "#/components/responses/400"
-        "401":
-          $ref: "#/components/responses/401"
-        "404":
-          $ref: "#/components/responses/404"
-        "500":
-          $ref: "#/components/responses/500"
-    get:
-      tags: [Product]
-      description: Retrive all published articles
-      parameters:
-        - $ref: "#/components/parameters/idPathParam"
-        - $ref: "#/components/parameters/pageParam"
-        - $ref: "#/components/parameters/limitParam"
-        - $ref: "#/components/parameters/sortTypeParam"
-        - $ref: "#/components/parameters/sortByParam"
-      responses:
-        200:
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      allOf:
-                        - type: object
-                          properties:
-                            id:
-                              type: string
-                              example: "64fa38cce9a2d7f123456789"
-                            product_id:
-                              type: string
-                              example: "650f1b2a1c23d7f001234567"
-                            title:
-                              type: string
-                              example: "Great T-Shirt!"
-                            rating:
-                              type: integer
-                              example: 5
-                            review:
-                              type: string
-                              example: "Really comfortable and fits perfectly."
-                            reviews_count:
-                              type: integer
-                              example: 5
-                            ratingBreakdown:
-                              type: object
-                              properties:
-                                "5":
-                                  type: integer
-                                  example: 1
-                                "4":
-                                  type: integer
-                                  example: 3
-                                "3":
-                                  type: integer
-                                  example: 1
-                                "2":
-                                  type: integer
-                                  example: 0
-                                "1":
-                                  type: integer
-                                  example: 0
-                            reviews_average:
-                              type: number
-                              format: float
-                              example: 4.2
-                            user:
-                              type: object
-                              properties:
-                                id:
-                                  type: string
-                                  example: "64fa38cce9a2d7f001111111"
-                                username:
-                                  type: string
-                                  example: "john_doe"
-                                avatar:
-                                  type: string
-                                  format: url
-                                  example: "https://cdn.com/avatar.jpg"
-                            links:
-                              type: object
-                              properties:
-                                self:
-                                  type: string
-                                  format: uri
-                                  example: "/reviews/64fa38cce9a2d7f123456789"
-                                product:
-                                  type: string
-                                  format: uri
-                                  example: "/products/650f1b2a1c23d7f001234567"
-                        - $ref: "#/components/schemas/Timestamp"
-                  pagination:
-                    $ref: "#/components/schemas/Pagination"
-                  links:
-                    type: object
-                    properties:
-                      self:
-                        type: string
-                        format: url
-                        example: "/products/64fa38cce9a2d7f123456789/reviews?page=2&limit=10"
-                      next:
-                        type: string
-                        format: url
-                        example: "/products/64fa38cce9a2d7f123456789/reviews?page=3&limit=10"
-                      prev:
-                        type: string
-                        format: url
-                        example: "/products/64fa38cce9a2d7f123456789/reviews?page=1&limit=10"
 
         "400":
           $ref: "#/components/responses/400"
@@ -4145,6 +3945,207 @@ paths:
         "500":
           $ref: "#/components/responses/500"
 
+  "/products/{id}/reviews":
+    post:
+      operationId: create product reviews
+      security:
+        - bearerAuth: []
+      tags: [Review]
+      description: Create a new product
+      parameters:
+        - $ref: "#/components/parameters/idPathParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "Great T-Shirt!"
+                ratting:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  example: 5
+                review:
+                  type: string
+                  example: "Really comfortable and fits perfectly."
+              required:
+                - title
+                - ratting
+                - review
+
+      responses:
+        201:
+          description: Review created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                    example: "Review created successfully"
+                  data:
+                    allOf:
+                      - type: object
+                        properties:
+                          id:
+                            type: string
+                            example: "64fa38cce9a2d7f123456789"
+                          product_id:
+                            type: string
+                            example: "650f1b2a1c23d7f001234567"
+                          user_id:
+                            type: string
+                            example: "64fa38cce9a2d7f001111111"
+                          title:
+                            type: string
+                            example: "Great T-Shirt!"
+                          rating:
+                            type: integer
+                            example: 5
+                          review:
+                            type: string
+                            example: "Really comfortable and fits perfectly."
+                      - $ref: "#/components/schemas/Timestamp"
+                  links:
+                    type: object
+                    properties:
+                      self:
+                        type: string
+                        format: uri
+                        example: "/reviews/64fa38cce9a2d7f123456789"
+                      product:
+                        type: string
+                        format: uri
+                        example: "/products/650f1b2a1c23d7f001234567"
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          $ref: "#/components/responses/500"
+    get:
+      tags: [Review]
+      description: Retrive all published articles
+      parameters:
+        - $ref: "#/components/parameters/idPathParam"
+        - $ref: "#/components/parameters/pageParam"
+        - $ref: "#/components/parameters/limitParam"
+        - $ref: "#/components/parameters/sortTypeParam"
+        - $ref: "#/components/parameters/sortByParam"
+      responses:
+        200:
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              type: string
+                              example: "64fa38cce9a2d7f123456789"
+                            product_id:
+                              type: string
+                              example: "650f1b2a1c23d7f001234567"
+                            title:
+                              type: string
+                              example: "Great T-Shirt!"
+                            rating:
+                              type: integer
+                              example: 5
+                            review:
+                              type: string
+                              example: "Really comfortable and fits perfectly."
+                            reviews_count:
+                              type: integer
+                              example: 5
+                            ratingBreakdown:
+                              type: object
+                              properties:
+                                "5":
+                                  type: integer
+                                  example: 1
+                                "4":
+                                  type: integer
+                                  example: 3
+                                "3":
+                                  type: integer
+                                  example: 1
+                                "2":
+                                  type: integer
+                                  example: 0
+                                "1":
+                                  type: integer
+                                  example: 0
+                            reviews_average:
+                              type: number
+                              format: float
+                              example: 4.2
+                            user:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: "64fa38cce9a2d7f001111111"
+                                username:
+                                  type: string
+                                  example: "john_doe"
+                                avatar:
+                                  type: string
+                                  format: url
+                                  example: "https://cdn.com/avatar.jpg"
+                            links:
+                              type: object
+                              properties:
+                                self:
+                                  type: string
+                                  format: uri
+                                  example: "/reviews/64fa38cce9a2d7f123456789"
+                                product:
+                                  type: string
+                                  format: uri
+                                  example: "/products/650f1b2a1c23d7f001234567"
+                        - $ref: "#/components/schemas/Timestamp"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+                  links:
+                    type: object
+                    properties:
+                      self:
+                        type: string
+                        format: url
+                        example: "/products/64fa38cce9a2d7f123456789/reviews?page=2&limit=10"
+                      next:
+                        type: string
+                        format: url
+                        example: "/products/64fa38cce9a2d7f123456789/reviews?page=3&limit=10"
+                      prev:
+                        type: string
+                        format: url
+                        example: "/products/64fa38cce9a2d7f123456789/reviews?page=1&limit=10"
+
+        "400":
+          $ref: "#/components/responses/400"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          "$ref": "#/components/responses/500"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -4318,29 +4319,26 @@ components:
     categoryParam:
       in: query
       name: category
-      description: Filter by categories (comma-separated)
+      description: Filter by categories (pant)
       required: false
       schema:
         type: string
-        example: "T-Shirt,Huddies"
 
     colorParam:
       in: query
       name: color
-      description: Filter by colors (comma-separated)
+      description: Filter by colors (Red,blue)
       required: false
       schema:
         type: string
-        example: "Red,Blue"
 
     sizeParam:
       in: query
       name: size
-      description: Filter by sizes (comma-separated)
+      description: Filter by sizes (L,M)
       required: false
       schema:
         type: string
-        example: "S,M,L"
 
     minPriceParam:
       in: query
@@ -4349,8 +4347,6 @@ components:
       required: false
       schema:
         type: number
-        format: float
-        example: 300
 
     maxPriceParam:
       in: query
@@ -4359,8 +4355,6 @@ components:
       required: false
       schema:
         type: number
-        format: float
-        example: 500
     idPathParam:
       in: path
       name: id
