@@ -78,6 +78,50 @@ const count = async (search: string): Promise<number> => {
   return await Order.countDocuments(filter);
 };
 
+const findAllItemsByUserId = async ({
+  id,
+  limit,
+  page,
+  sort_by,
+  sort_type,
+  search,
+}: IPath &
+  Pick<
+    IQuery,
+    "page" | "limit" | "sort_type" | "sort_by" | "search"
+  >): Promise<IOrder[]> => {
+  const sortStr = `${sort_type === "desc" ? "-" : ""}${sort_by}`;
+
+  const filter: Record<string, unknown> = {
+    user_id: id,
+    trans_id: { $regex: search, $options: "i" },
+  };
+
+  const orders = await Order.find(filter)
+    .sort(sortStr)
+    .skip(page * limit - limit)
+    .limit(limit)
+    .lean();
+
+  if (orders.length === 0) {
+    throw error(404, "Not found", "Order not found");
+  }
+
+  return orders;
+};
+
+const countByUserId = async ({
+  id,
+  search,
+}: IPath & Pick<IQuery, "search">): Promise<number> => {
+  const filter: Record<string, unknown> = {
+    user_id: id,
+    trans_id: { $regex: search, $options: "i" },
+  };
+
+  return await Order.countDocuments(filter);
+};
+
 const updateStatus = async ({
   status,
   id,
@@ -133,6 +177,8 @@ const orderServices = {
   create,
   findAllItems,
   count,
+  findAllItemsByUserId,
+  countByUserId,
   updateStatus,
   removeItem,
   findItemById,

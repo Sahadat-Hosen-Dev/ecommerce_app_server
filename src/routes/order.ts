@@ -11,9 +11,9 @@ const router = Router();
 router.post(
   "/orders",
   authenticate,
-  authorize(["admin"]),
+  authorize(["user"]),
   validate(orderValidations.orderSchema),
-  orderControllers.create
+  orderControllers.create,
 );
 
 router.get(
@@ -29,9 +29,9 @@ router.get(
       search: true,
     }),
 
-    "query"
+    "query",
   ),
-  orderControllers.findAllItems as unknown as any
+  orderControllers.findAllItems as unknown as any,
 );
 
 router.patch(
@@ -40,7 +40,7 @@ router.patch(
   authorize(["admin"]),
   validate(sharedValiations.pathSchema, "params"),
   validate(orderValidations.orderSchema.pick({ status: true })),
-  orderControllers.updateStatus
+  orderControllers.updateStatus,
 );
 
 router.delete(
@@ -48,7 +48,7 @@ router.delete(
   authenticate,
   authorize(["admin"]),
   validate(sharedValiations.pathSchema, "params"),
-  orderControllers.removeItem
+  orderControllers.removeItem,
 );
 
 router.get(
@@ -56,7 +56,25 @@ router.get(
   authenticate,
   authorize(),
   validate(sharedValiations.pathSchema, "params"),
-  orderControllers.findItemById
+  orderControllers.findItemById,
+);
+
+router.get(
+  "/users/:id/orders",
+  authenticate,
+  authorize(["admin", "user"]),
+  validate(sharedValiations.pathSchema, "params"),
+  validate(
+    sharedValiations.querySchema.pick({
+      page: true,
+      limit: true,
+      sort_by: true,
+      sort_type: true,
+      search: true,
+    }),
+    "query",
+  ),
+  orderControllers.findAllItemsByUserId as unknown as any,
 );
 
 export default router;

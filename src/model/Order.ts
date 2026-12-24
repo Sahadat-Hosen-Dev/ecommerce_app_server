@@ -1,6 +1,5 @@
 import { IOrder } from "@src/types/order";
 import { Schema, model } from "mongoose";
-import { required } from "zod/v4/core/util.cjs";
 
 const orderSchema = new Schema<IOrder>(
   {
@@ -65,7 +64,7 @@ const orderSchema = new Schema<IOrder>(
       default: "pending",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Order = model<IOrder>("Order", orderSchema);

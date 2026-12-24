@@ -2872,6 +2872,131 @@ paths:
           $ref: "#/components/responses/404"
         "500":
           $ref: "#/components/responses/500"
+  "/users/{id}/orders":
+    get:
+      security:
+        - bearerAuth: []
+      tags: [Order]
+      description: Retrive all published Order
+      parameters:
+        - $ref: "#/components/parameters/idPathParam"
+        - $ref: "#/components/parameters/pageParam"
+        - $ref: "#/components/parameters/limitParam"
+        - $ref: "#/components/parameters/sortTypeParam"
+        - $ref: "#/components/parameters/sortByParam"
+        - $ref: "#/components/parameters/searchParam"
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            id:
+                              type: string
+                              example: "650f1b2a1c23d7f001234567"
+                            user_id:
+                              type: string
+                              example: "650f1b2a1c23d7f001234568"
+                            trans_id:
+                              type: string
+                              example: "TXN123456789"
+                            shipping_address_id:
+                              type: string
+                              example: "64fa38cce9a2d7f123456789"
+                            products:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  product_id:
+                                    type: string
+                                    example: "64fa38cce9a2d7f123456780"
+                                  variant_id:
+                                    type: string
+                                    example: "64fa38cce9a2d7f123456781"
+                                  qty:
+                                    type: integer
+                                    example: 2
+                            pincode:
+                              type: string
+                              example: "1207"
+                            total_item:
+                              type: integer
+                              example: 3
+                            subtotal:
+                              type: number
+                              format: float
+                              example: 1500.00
+                            discount:
+                              type: number
+                              format: float
+                              example: 200.00
+                            coupon_discount:
+                              type: number
+                              format: float
+                              example: 50.00
+                            total_amount:
+                              type: number
+                              format: float
+                              example: 1250.00
+                            status:
+                              type: string
+                              enum:
+                                [
+                                  pending,
+                                  processing,
+                                  shipped,
+                                  delivered,
+                                  cancelled,
+                                ]
+                              example: pending
+                            link:
+                              type: object
+                              properties:
+                                self:
+                                  type: string
+                                  format: uri
+                                  example: "/users/64fa38cce9a2d7f123456789/orders"
+                                author:
+                                  type: string
+                                  format: uri
+                                  example: "/users/64fa38cce9a2d7f123456789"
+                        - $ref: "#/components/schemas/Timestamp"
+
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+                  links:
+                    type: object
+                    properties:
+                      self:
+                        type: string
+                        format: url
+                        example: "/users/64fa38cce9a2d7f123456789/orders?page=2&limit=10"
+                      next:
+                        type: string
+                        format: url
+                        example: "/users/64fa38cce9a2d7f123456789/orders?page=3&limit=10"
+                      prev:
+                        type: string
+                        format: url
+                        example: "/users/64fa38cce9a2d7f123456789/orders?page=1&limit=10"
+
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          "$ref": "#/components/responses/500"
 
   "/carts":
     post:
@@ -3739,131 +3864,7 @@ paths:
           $ref: "#/components/responses/404"
         "500":
           "$ref": "#/components/responses/500"
-  "/users/{id}/orders":
-    get:
-      security:
-        - bearerAuth: []
-      tags: [Users]
-      description: Retrive all published Order
-      parameters:
-        - $ref: "#/components/parameters/idPathParam"
-        - $ref: "#/components/parameters/pageParam"
-        - $ref: "#/components/parameters/limitParam"
-        - $ref: "#/components/parameters/sortTypeParam"
-        - $ref: "#/components/parameters/sortByParam"
-        - $ref: "#/components/parameters/searchParam"
-      responses:
-        "200":
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      allOf:
-                        - type: object
-                          properties:
-                            id:
-                              type: string
-                              example: "650f1b2a1c23d7f001234567"
-                            user_id:
-                              type: string
-                              example: "650f1b2a1c23d7f001234568"
-                            trans_id:
-                              type: string
-                              example: "TXN123456789"
-                            shipping_address_id:
-                              type: string
-                              example: "64fa38cce9a2d7f123456789"
-                            products:
-                              type: array
-                              items:
-                                type: object
-                                properties:
-                                  product_id:
-                                    type: string
-                                    example: "64fa38cce9a2d7f123456780"
-                                  variant_id:
-                                    type: string
-                                    example: "64fa38cce9a2d7f123456781"
-                                  qty:
-                                    type: integer
-                                    example: 2
-                            pincode:
-                              type: string
-                              example: "1207"
-                            total_item:
-                              type: integer
-                              example: 3
-                            subtotal:
-                              type: number
-                              format: float
-                              example: 1500.00
-                            discount:
-                              type: number
-                              format: float
-                              example: 200.00
-                            coupon_discount:
-                              type: number
-                              format: float
-                              example: 50.00
-                            total_amount:
-                              type: number
-                              format: float
-                              example: 1250.00
-                            status:
-                              type: string
-                              enum:
-                                [
-                                  pending,
-                                  processing,
-                                  shipped,
-                                  delivered,
-                                  cancelled,
-                                ]
-                              example: pending
-                            link:
-                              type: object
-                              properties:
-                                self:
-                                  type: string
-                                  format: uri
-                                  example: "/users/64fa38cce9a2d7f123456789/orders"
-                                author:
-                                  type: string
-                                  format: uri
-                                  example: "/users/64fa38cce9a2d7f123456789"
-                        - $ref: "#/components/schemas/Timestamp"
 
-                  pagination:
-                    $ref: "#/components/schemas/Pagination"
-                  links:
-                    type: object
-                    properties:
-                      self:
-                        type: string
-                        format: url
-                        example: "/users/64fa38cce9a2d7f123456789/orders?page=2&limit=10"
-                      next:
-                        type: string
-                        format: url
-                        example: "/users/64fa38cce9a2d7f123456789/orders?page=3&limit=10"
-                      prev:
-                        type: string
-                        format: url
-                        example: "/users/64fa38cce9a2d7f123456789/orders?page=1&limit=10"
-
-        "400":
-          $ref: "#/components/responses/400"
-        "401":
-          $ref: "#/components/responses/401"
-        "404":
-          $ref: "#/components/responses/404"
-        "500":
-          "$ref": "#/components/responses/500"
   "/users/{id}/profile":
     get:
       operationId: get user by id
