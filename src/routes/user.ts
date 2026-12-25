@@ -40,4 +40,12 @@ router.get(
   userControllers.findItemById as unknown as RequestHandler,
 );
 
+router.delete(
+  "/users/:id",
+  authenticate,
+  authorize(["admin"]),
+  validate(sharedValiations.pathSchema, "params"),
+  userControllers.removeItem as unknown as RequestHandler,
+);
+
 export default router;

@@ -1,3 +1,4 @@
+import Cart from "@src/model/Cart";
 import Profile from "@src/model/Profile";
 import User from "@src/model/User";
 import { IUser } from "@src/types/auth";
@@ -152,7 +153,22 @@ const findItemById = async ({ id }: IPath): Promise<IUser> => {
   return { ...user, profile: user.profile ?? null } as IUser;
 };
 
+const removeItem = async ({ id }: IPath) => {
+  const user = await User.findById(id);
+
+  if (!user) {
+    throw error(404, "Not Found", "User not found");
+  }
+
+  // orders and reviews are kept as history
+  await Profile.deleteMany({ user_id: id });
+  await Cart.deleteMany({ user: id });
+
+  return await User.findByIdAndDelete(id);
+};
+
 const userService = {
+  removeItem,
   findItemById,
   updateProfileByUserId,
   findAllItems,
