@@ -1,5 +1,6 @@
 import User from "@src/model/User";
 import { IUser } from "@src/types/auth";
+import { UserQuery } from "@src/types/user";
 import error from "@src/utils/error";
 import { SortOrder } from "mongoose";
 const findUserByEmail = async (credential: string): Promise<IUser | null> => {
@@ -54,7 +55,40 @@ const findAllUser = async ({
   return user;
 };
 
+const findAllItems = async ({
+  page,
+  limit,
+  sort_type,
+  sort_by,
+  search,
+}: UserQuery): Promise<IUser[]> => {
+  const sortStr = `${sort_type === "desc" ? "-" : ""}${sort_by}`;
+  const filter = {
+    isVerified: true,
+    username: { $regex: search, $options: "i" },
+  };
+
+  return await User.find(filter)
+    .select("username credential role createdAt updatedAt")
+    .populate("profile")
+    .sort(sortStr)
+    .skip(page * limit - limit)
+    .limit(limit)
+    .lean<IUser[]>();
+};
+
+const count = ({ search = "" }) => {
+  const filter = {
+    isVerified: true,
+    username: { $regex: search, $options: "i" },
+  };
+
+  return User.countDocuments(filter);
+};
+
 const userService = {
+  findAllItems,
+  count,
   findUserByEmail,
   userExist,
   unverifiedAttempts,

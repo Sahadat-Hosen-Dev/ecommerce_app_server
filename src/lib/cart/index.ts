@@ -1,6 +1,6 @@
 import Cart from "@src/model/Cart";
 import { ICart, ICartInput } from "@src/types/cart";
-import { IPath } from "@src/types/common";
+import { IPath, IQuery } from "@src/types/common";
 import error from "@src/utils/error";
 import { Types } from "mongoose";
 
@@ -20,7 +20,8 @@ const create = async ({
       qty,
     });
   } else {
-    cart.qty += qty;
+    throw error(404, "Bad request", "Already added to cart");
+    // cart.qty += qty;
   }
 
   await cart.save();
@@ -60,8 +61,39 @@ const removeItem = async ({ id }: IPath) => {
   return await Cart.findByIdAndDelete({ _id: id });
 };
 
+const findAllItemsByUserId = async ({
+  id,
+  limit,
+  page,
+  sort_by,
+  sort_type,
+}: IPath &
+  Pick<IQuery, "page" | "limit" | "sort_by" | "sort_type">): Promise<
+  ICart[]
+> => {
+  const sortStr = `${sort_type === "desc" ? "-" : ""}${sort_by}`;
+
+  const carts = await Cart.find({ user: id })
+    .sort(sortStr)
+    .skip(page * limit - limit)
+    .limit(limit)
+    .lean();
+
+  if (carts.length === 0) {
+    throw error(404, "Not Found", "Cart item not found");
+  }
+
+  return carts;
+};
+
+const countByUserId = async ({ id }: IPath): Promise<number> => {
+  return await Cart.countDocuments({ user: id });
+};
+
 const cartServices = {
   create,
+  findAllItemsByUserId,
+  countByUserId,
   updateItemQty,
   removeItem,
 };
