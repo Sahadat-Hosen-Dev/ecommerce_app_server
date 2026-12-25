@@ -1,6 +1,8 @@
+import Profile from "@src/model/Profile";
 import User from "@src/model/User";
 import { IUser } from "@src/types/auth";
-import { UserQuery } from "@src/types/user";
+import { IPath } from "@src/types/common";
+import { UpdateProfileInput, UserQuery } from "@src/types/user";
 import error from "@src/utils/error";
 import { SortOrder } from "mongoose";
 const findUserByEmail = async (credential: string): Promise<IUser | null> => {
@@ -86,8 +88,60 @@ const count = ({ search = "" }) => {
   return User.countDocuments(filter);
 };
 
+const findAllItemsByUsername = async (): Promise<IUser[]> => {
+  const users = await User.find({ isVerified: true })
+    .select("username createdAt updatedAt")
+    .sort("username")
+    .lean<IUser[]>();
+
+  if (users.length === 0) {
+    throw error(404, "Not Found", "Users not found");
+  }
+
+  return users;
+};
+
+const updateProfileByUserId = async ({
+  id,
+  fullName,
+  phone,
+  address,
+}: IPath & UpdateProfileInput): Promise<IUser> => {
+  const user = await User.findById(id)
+    .select("username credential role createdAt updatedAt")
+    .populate("profile");
+
+  if (!user) {
+    throw error(404, "Not Found", "User not found");
+  }
+
+  let profile = await Profile.findOne({ user_id: id });
+
+  if (!profile) {
+    if (!fullName) {
+      throw error(400, "Bad Request", "fullName is required");
+    }
+    profile = new Profile({ user_id: id, fullName });
+  }
+
+  // fields left out of the request are undefined and must stay as they are
+  const payload = Object.fromEntries(
+    Object.entries({ fullName, phone, address }).filter(
+      ([, value]) => value !== undefined
+    )
+  );
+
+  Object.assign(profile, payload);
+
+  await profile.save();
+
+  return { ...user.toObject(), profile: profile.toObject() } as unknown as IUser;
+};
+
 const userService = {
+  updateProfileByUserId,
   findAllItems,
+  findAllItemsByUsername,
   count,
   findUserByEmail,
   userExist,

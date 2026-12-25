@@ -3886,7 +3886,7 @@ paths:
           $ref: "#/components/responses/404"
         "500":
           "$ref": "#/components/responses/500"
-  "/users/names":
+  "/users/username":
     get:
       security:
         - bearerAuth: []
@@ -3928,6 +3928,38 @@ paths:
         "500":
           "$ref": "#/components/responses/500"
   "/users/{id}":
+    delete:
+      security:
+        - bearerAuth: []
+      tags: [User]
+      description: Delete a shipping_address by id
+      parameters:
+        - $ref: "#/components/parameters/idPathParam"
+      responses:
+        "204":
+          description: "shipping_address deleted successfully"
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 204
+                  message:
+                    type: string
+                    example: shipping_address deleted successfully.
+        "400":
+          $ref: "#/components/responses/400"
+        "401":
+          $ref: "#/components/responses/401"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          $ref: "#/components/responses/500"
+
+  "/users/{id}/profile":
     patch:
       operationId: update user
       security:
@@ -3939,11 +3971,11 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               type: object
               properties:
-                full_name:
+                fullName:
                   type: string
                   example: "John Doe"
                 phone:
@@ -3952,10 +3984,6 @@ paths:
                 address:
                   type: string
                   example: "123 Main Street, Los Angeles, CA"
-                avatar:
-                  type: string
-                  format: binary
-                  description: "Upload avatar image"
 
       responses:
         "200":
@@ -4028,38 +4056,6 @@ paths:
           $ref: "#/components/responses/404"
         "500":
           $ref: "#/components/responses/500"
-    delete:
-      security:
-        - bearerAuth: []
-      tags: [User]
-      description: Delete a shipping_address by id
-      parameters:
-        - $ref: "#/components/parameters/idPathParam"
-      responses:
-        "204":
-          description: "shipping_address deleted successfully"
-          content:
-            "application/json":
-              schema:
-                type: object
-                properties:
-                  code:
-                    type: integer
-                    format: int32
-                    example: 204
-                  message:
-                    type: string
-                    example: shipping_address deleted successfully.
-        "400":
-          $ref: "#/components/responses/400"
-        "401":
-          $ref: "#/components/responses/401"
-        "404":
-          $ref: "#/components/responses/404"
-        "500":
-          $ref: "#/components/responses/500"
-
-  "/users/{id}/profile":
     get:
       operationId: get user by id
       security:

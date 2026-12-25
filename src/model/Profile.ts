@@ -7,9 +7,8 @@ const profileSchema = new Schema<IProfile>(
     fullName: { type: String, required: true, trim: true },
     phone: { type: String, trim: true },
     address: { type: String, trim: true },
-    avatar: { type: String, trim: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Profile = model<IProfile>("Profile", profileSchema);
