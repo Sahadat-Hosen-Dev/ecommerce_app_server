@@ -138,7 +138,22 @@ const updateProfileByUserId = async ({
   return { ...user.toObject(), profile: profile.toObject() } as unknown as IUser;
 };
 
+const findItemById = async ({ id }: IPath): Promise<IUser> => {
+  const user = await User.findById(id)
+    .select("username credential role createdAt updatedAt")
+    .populate("profile")
+    .lean<IUser>();
+
+  if (!user) {
+    throw error(404, "Not Found", "User not found");
+  }
+
+  // the populated virtual is absent or null when there is no profile yet
+  return { ...user, profile: user.profile ?? null } as IUser;
+};
+
 const userService = {
+  findItemById,
   updateProfileByUserId,
   findAllItems,
   findAllItemsByUsername,

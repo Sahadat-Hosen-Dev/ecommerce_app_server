@@ -3932,12 +3932,12 @@ paths:
       security:
         - bearerAuth: []
       tags: [User]
-      description: Delete a shipping_address by id
+      description: Delete a user by id
       parameters:
         - $ref: "#/components/parameters/idPathParam"
       responses:
         "204":
-          description: "shipping_address deleted successfully"
+          description: "user deleted successfully"
           content:
             "application/json":
               schema:

@@ -32,4 +32,12 @@ router.patch(
   userControllers.updateProfileByUserId as unknown as RequestHandler,
 );
 
+router.get(
+  "/users/:id/profile",
+  authenticate,
+  authorize(["admin", "user"]),
+  validate(sharedValiations.pathSchema, "params"),
+  userControllers.findItemById as unknown as RequestHandler,
+);
+
 export default router;
